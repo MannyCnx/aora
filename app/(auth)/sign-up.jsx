@@ -41,14 +41,14 @@ const SignUp = () => {
 
   return (
     <SafeAreaView className="bg-primary h-full">
-      <ScrollView>
-        <View className="w-full justify-center min-h-[83vh] px-4 my-6">
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View className="w-full flex-1 justify-center px-4 py-4">
           <Image
             source={images.logo}
             resizeMode="contain"
             className="w-[115px] h-[35px]"
           />
-          <Text className="text-white text-2xl text-semibold font-psemibold mt-10">
+          <Text className="text-white text-2xl text-semibold font-psemibold mt-6">
             Sign Up to Aora
           </Text>
 
@@ -56,27 +56,27 @@ const SignUp = () => {
             title="Username"
             value={form.username}
             handleChangeText={(e) => setForm({ ...form, username: e })}
-            otherStyles="mt-10"
+            otherStyles="mt-5"
           />
 
           <FormField
             title="Email"
             value={form.email}
             handleChangeText={(e) => setForm({ ...form, email: e })}
-            otherStyles="mt-7"
+            otherStyles="mt-5"
             keyboardType="email-address"
           />
           <FormField
             title="Password"
             value={form.password}
             handleChangeText={(e) => setForm({ ...form, password: e })}
-            otherStyles="mt-7"
+            otherStyles="mt-5"
           />
 
           <CustomButton
             title="Sign-Up"
             handlePress={submit}
-            containerStyles="mt-7"
+            containerStyles="mt-6"
             isLoading={isSubmitting}
           />
 

@@ -1,7 +1,13 @@
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { images } from "../constants";
-import { Image, ScrollView, Text, View } from "react-native";
+import {
+  Image,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CustomButton from "../components/CustomButton";
 import { useGlobalContext } from "../context/GlobalProvider";
@@ -9,20 +15,27 @@ import { useGlobalContext } from "../context/GlobalProvider";
 export default function App() {
   const { isLoading, isLogged } = useGlobalContext();
 
+  // Shrink the artwork on short screens so the button stays in view.
+  const { height } = useWindowDimensions();
+  const cardsHeight = Math.max(140, Math.min(298, height - 430));
+  const logoHeight = height < 700 ? 56 : 84;
+
   if (!isLoading && isLogged) return <Redirect href="/home" />;
 
   return (
     <SafeAreaView className="bg-primary h-full">
-      <ScrollView contentContainerStyle={{ height: "100%" }}>
-        <View className="w-full h-full flex items-center justify-center px-4">
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View className="w-full flex-1 items-center justify-center px-4 py-6">
           <Image
             source={images.logo}
-            className="w-[130px] h-[84px]"
+            className="w-[130px]"
+            style={{ height: logoHeight }}
             resizeMode="contain"
           />
           <Image
             source={images.cards}
-            className="max-w-[300px] w-full h-[298px]"
+            className="max-w-[300px] w-full"
+            style={{ height: cardsHeight }}
             resizeMode="contain"
           />
           <View className="relative mt-5">
@@ -37,7 +50,7 @@ export default function App() {
               resizeMode="contain"
             />
           </View>
-          <Text className="text-sm font-pregular text-gray-100 mt-7 text-center">
+          <Text className="text-sm font-pregular text-gray-100 mt-5 text-center">
             Where Creativity Meets Innovation: Embark on a Journey of Limitless
             Exploration with Aora
           </Text>
@@ -45,7 +58,7 @@ export default function App() {
           <CustomButton
             title="Continue with Email"
             handlePress={() => router.push("/sign-in")}
-            containerStyles="w-full mt-7"
+            containerStyles="w-full mt-6"
           />
         </View>
       </ScrollView>
