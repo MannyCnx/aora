@@ -41,8 +41,8 @@ const SignUp = () => {
 
   return (
     <SafeAreaView className="bg-primary h-full">
-      <ScrollView>
-        <View className="w-full justify-center min-h-[83vh] px-4 my-6">
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View className="w-full flex-1 justify-center px-4 py-6">
           <Image
             source={images.logo}
             resizeMode="contain"
