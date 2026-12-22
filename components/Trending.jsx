@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import VideoPlayer from "./VideoPlayer";
 import * as Animatable from "react-native-animatable";
 import {
@@ -74,11 +74,14 @@ const TrendingItem = ({ activeItem, item }) => {
 const Trending = ({ posts }) => {
   const [activeItem, setActiveItem] = useState(posts[1]);
 
-  const viewableItemsChanged = ({ viewableItems }) => {
+  // FlatList refuses a new viewability callback or config after its first
+  // render, so both are kept in refs and stay the same between renders.
+  const viewableItemsChanged = useRef(({ viewableItems }) => {
     if (viewableItems.length > 0) {
       setActiveItem(viewableItems[0].key);
     }
-  };
+  }).current;
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 70 }).current;
 
   return (
     <FlatList
@@ -89,9 +92,7 @@ const Trending = ({ posts }) => {
         <TrendingItem activeItem={activeItem} item={item} />
       )}
       onViewableItemsChanged={viewableItemsChanged}
-      viewabilityConfig={{
-        itemVisiblePercentThreshold: 70,
-      }}
+      viewabilityConfig={viewabilityConfig}
       contentOffset={{ x: 170 }}
     />
   );
