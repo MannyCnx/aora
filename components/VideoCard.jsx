@@ -4,14 +4,9 @@ import { View, Text, TouchableOpacity, Image } from "react-native";
 
 import { icons } from "../constants";
 
-const VideoCard = ({
-  video: {
-    title,
-    thumbnail,
-    video,
-    creator: { username, avatar },
-  },
-}) => {
+const VideoCard = ({ video: { title, thumbnail, video, creator } }) => {
+  // A post can arrive without its creator, so don't crash on it.
+  const { username = "", avatar } = creator ?? {};
   // console.log(title, thumbnail, video, username, avatar);
 
   const [play, setPlay] = useState(false);
