@@ -10,16 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Ask Appwrite what the feed returns
+        continue-on-error: true
         run: |
           EP=$(grep -oE 'endpoint: "[^"]+"' lib/appwrite.js | cut -d'"' -f2)
-          PID=$(grep -oE "projectId: '[^']+'" lib/appwrite.js | cut -d"'" -f2)
-          DB=$(grep -oE "databaseId: '[^']+'" lib/appwrite.js | cut -d"'" -f2)
-          VC=$(grep -oE "videoCollectionId: '[^']+'" lib/appwrite.js | cut -d"'" -f2)
+          PID=$(grep -oE 'projectId: "[^"]+"' lib/appwrite.js | cut -d'"' -f2)
+          DB=$(grep -oE 'databaseId: "[^"]+"' lib/appwrite.js | cut -d'"' -f2)
+          VC=$(grep -oE 'videoCollectionId: "[^"]+"' lib/appwrite.js | cut -d'"' -f2)
           H=(-H "X-Appwrite-Project: $PID" -H "Origin: https://mannycnx.github.io")
+          echo "ids: project=${#PID} db=${#DB} videos=${#VC} chars"
           echo "=== list videos, default"
-          curl -s --max-time 20 "${H[@]}" "$EP/databases/$DB/collections/$VC/documents?queries%5B0%5D=%7B%22method%22%3A%22limit%22%2C%22values%22%3A%5B1%5D%7D" | python3 -c 'import json,sys; d=json.load(sys.stdin); print({k:d[k] for k in d if k!="documents"}); [print("doc keys:", sorted(x.keys()), "creator type:", type(x.get("creator")).__name__) for x in d.get("documents",[])]'
+          curl -s --max-time 20 "${H[@]}" "$EP/databases/$DB/collections/$VC/documents?queries%5B0%5D=%7B%22method%22%3A%22limit%22%2C%22values%22%3A%5B1%5D%7D" | python3 -c 'import json,sys; raw=sys.stdin.read(); print(raw[:300]) if not raw.startswith("{") or "documents" not in raw else None; d=json.loads(raw) if raw.startswith("{") else {}; print({k:d[k] for k in d if k!="documents"}); [print("doc keys:", sorted(x.keys()), "creator type:", type(x.get("creator")).__name__) for x in d.get("documents",[])]'
           echo "=== list videos, select *,creator.*"
-          curl -s --max-time 20 "${H[@]}" "$EP/databases/$DB/collections/$VC/documents?queries%5B0%5D=%7B%22method%22%3A%22limit%22%2C%22values%22%3A%5B1%5D%7D&queries%5B1%5D=%7B%22method%22%3A%22select%22%2C%22values%22%3A%5B%22*%22%2C%22creator.*%22%5D%7D" | python3 -c 'import json,sys; d=json.load(sys.stdin); print({k:d[k] for k in d if k!="documents"}); [print("doc keys:", sorted(x.keys()), "creator type:", type(x.get("creator")).__name__, "creator keys:", sorted(x["creator"].keys()) if isinstance(x.get("creator"),dict) else None) for x in d.get("documents",[])]'
+          curl -s --max-time 20 "${H[@]}" "$EP/databases/$DB/collections/$VC/documents?queries%5B0%5D=%7B%22method%22%3A%22limit%22%2C%22values%22%3A%5B1%5D%7D&queries%5B1%5D=%7B%22method%22%3A%22select%22%2C%22values%22%3A%5B%22*%22%2C%22creator.*%22%5D%7D" | python3 -c 'import json,sys; raw=sys.stdin.read(); print(raw[:300]) if not raw.startswith("{") or "documents" not in raw else None; d=json.loads(raw) if raw.startswith("{") else {}; print({k:d[k] for k in d if k!="documents"}); [print("doc keys:", sorted(x.keys()), "creator type:", type(x.get("creator")).__name__, "creator keys:", sorted(x["creator"].keys()) if isinstance(x.get("creator"),dict) else None) for x in d.get("documents",[])]'
       - uses: actions/setup-node@v7
         with:
           node-version: 22
