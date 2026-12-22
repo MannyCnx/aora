@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ResizeMode, Video } from "expo-av";
+import VideoPlayer from "./VideoPlayer";
 import * as Animatable from "react-native-animatable";
 import {
   FlatList,
@@ -38,17 +38,13 @@ const TrendingItem = ({ activeItem, item }) => {
       duration={500}
     >
       {play ? (
-        <Video
-          source={{ uri: item.video }}
+        <VideoPlayer
+          uri={item.video}
           className="w-52 h-72 rounded-[33px] mt-3 bg-white/10"
-          resizeMode={ResizeMode.CONTAIN}
-          useNativeControls
-          shouldPlay
-          onPlaybackStatusUpdate={(status) => {
-            if (status.didJustFinish) {
-              setPlay(false);
-            }
-          }}
+          contentFit="contain"
+          controls
+          autoPlay
+          onEnd={() => setPlay(false)}
         />
       ) : (
         <TouchableOpacity

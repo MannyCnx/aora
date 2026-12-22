@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import FormField from "../../components/FormField";
 import { useState } from "react";
-import { ResizeMode, Video } from "expo-av";
+import VideoPlayer from "../../components/VideoPlayer";
 import { icons } from "../../constants";
 import CustomButton from "../../components/CustomButton";
 import * as ImagePicker from "expo-image-picker";
@@ -31,8 +31,8 @@ const Create = () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes:
         selectType === "image"
-          ? ImagePicker.MediaTypeOptions.Images
-          : ImagePicker.MediaTypeOptions.Videos,
+          ? ["images"]
+          : ["videos"],
       aspect: [4, 3],
       quality: 1,
     });
@@ -93,10 +93,10 @@ const Create = () => {
           </Text>
           <TouchableOpacity onPress={() => openPicker("video")}>
             {form.video ? (
-              <Video
-                source={{ uri: form.video.uri }}
+              <VideoPlayer
+                uri={form.video.uri}
                 className="w-full h-64 rounded-2xl"
-                resizeMode={ResizeMode.COVER}
+                contentFit="cover"
               />
             ) : (
               <View className="w-full h-40 px-4 bg-black-100 rounded-2xl justify-center items-center">
