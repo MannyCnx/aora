@@ -1,0 +1,27 @@
+name: Temporary Appwrite check
+on:
+  push:
+    branches: [diag/appwrite]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask Appwrite about the project
+        run: |
+          EP=$(grep -oE 'endpoint: "[^"]+"' lib/appwrite.js | cut -d'"' -f2)
+          PID=$(grep -oE "projectId: '[^']+'" lib/appwrite.js | cut -d"'" -f2)
+          echo "endpoint=$EP"
+          req() {
+            echo "=== $1"
+            shift
+            curl -s -i --max-time 20 "$@" | tr -d '\r' | grep -iE '^HTTP/|^access-control-allow-origin|^\{' | cut -c1-400
+          }
+          req "health/version" "$EP/health/version"
+          req "locale, no origin" -H "X-Appwrite-Project: $PID" "$EP/locale"
+          req "account, origin github.io" -H "X-Appwrite-Project: $PID" -H "Origin: https://mannycnx.github.io" "$EP/account"
+          req "account, origin localhost" -H "X-Appwrite-Project: $PID" -H "Origin: http://localhost:8081" "$EP/account"
+          req "preflight POST /account from github.io" -X OPTIONS -H "Origin: https://mannycnx.github.io" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,x-appwrite-project" "$EP/account"
+          req "sign-up shape check, empty body, origin github.io" -X POST -H "X-Appwrite-Project: $PID" -H "Origin: https://mannycnx.github.io" -H "Content-Type: application/json" -d '{}' "$EP/account"
